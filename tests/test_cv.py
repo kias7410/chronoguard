@@ -37,6 +37,19 @@ def test_audit_splits_passes_with_sufficient_gap() -> None:
     assert res.passed
 
 
+def test_audit_splits_accepts_timedelta_horizon_and_embargo_on_tz_index() -> None:
+    idx = pd.date_range("2025-01-01", periods=30, freq="D", tz="UTC")
+    splits = [(list(range(0, 10)), list(range(16, 22)))]
+
+    res = assert_splits_purged(
+        splits,
+        timestamps=idx,
+        horizon=pd.Timedelta(days=5),
+        embargo=pd.Timedelta(days=2),
+    )
+    assert res.passed
+
+
 def test_audit_splits_raises_on_empty_iterator() -> None:
     res = audit_splits([])
     assert res.status == "skipped"

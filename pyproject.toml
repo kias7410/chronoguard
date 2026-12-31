@@ -27,6 +27,9 @@ dev = [
     "scikit-learn>=1.3",
 ]
 
+[project.scripts]
+chronoguard = "chronoguard.cli:main"
+
 [project.entry-points.pytest11]
 chronoguard = "chronoguard.pytest_plugin"
 

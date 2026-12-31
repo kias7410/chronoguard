@@ -44,8 +44,8 @@ def _as_position_series(
     ):
         idx = pd.DatetimeIndex(values)
         if idx.tz is not None:
-            idx = idx.tz_convert("UTC")
-        return idx.to_numpy()
+            idx = idx.tz_convert("UTC").tz_localize(None)
+        return idx.to_numpy(dtype="datetime64[ns]")
     return np.asarray(values)
 
 

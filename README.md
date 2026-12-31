@@ -105,3 +105,7 @@ Run the quickstart demo:
 ## License
 
 [MIT](LICENSE)
+
+## Disclaimer
+
+`chronoguard` is provided "as is", without warranty of any kind, under the MIT License. Passing an audit (`PASSED`) does not guarantee the complete absence of lookahead leakage, overfitting, or other defects in your data, features, models, or backtests. Nothing in this repository constitutes financial or investment advice; use in production or trading workflows is solely at your own risk.

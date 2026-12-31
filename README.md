@@ -1,5 +1,8 @@
 # chronoguard
 
+[![CI](https://github.com/kias7410/chronoguard/actions/workflows/ci.yml/badge.svg)](https://github.com/kias7410/chronoguard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Generic time-series leakage and overfitting audit framework for Python and `pytest`.
 
 Detects four classes of silent failure across `pandas`, `numpy`, `scikit-learn`, LightGBM, and PyTorch pipelines:
@@ -98,3 +101,7 @@ Run the quickstart demo:
 ```powershell
 .venv\Scripts\python.exe examples\quickstart.py
 ```
+
+## License
+
+[MIT](LICENSE)

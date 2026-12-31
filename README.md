@@ -1,4 +1,4 @@
-# chronoguard
+# ChronoGuard
 
 [![CI](https://github.com/kias7410/chronoguard/actions/workflows/ci.yml/badge.svg)](https://github.com/kias7410/chronoguard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -108,4 +108,4 @@ Run the quickstart demo:
 
 ## Disclaimer
 
-`chronoguard` is provided "as is", without warranty of any kind, under the MIT License. Passing an audit (`PASSED`) does not guarantee the complete absence of lookahead leakage, overfitting, or other defects in your data, features, models, or backtests. Nothing in this repository constitutes financial or investment advice; use in production or trading workflows is solely at your own risk.
+ChronoGuard is provided "as is", without warranty of any kind, under the MIT License. Passing an audit (`PASSED`) does not guarantee the complete absence of lookahead leakage, overfitting, or other defects in your data, features, models, or backtests. Nothing in this repository constitutes financial or investment advice; use in production or trading workflows is solely at your own risk.

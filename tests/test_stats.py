@@ -77,3 +77,11 @@ def test_audit_trials_empty_ledger_skips() -> None:
     res = audit_trials(pd.DataFrame())
     assert res.status == "skipped"
     assert res.findings[0].code == "empty_ledger"
+
+
+def test_audit_trials_skips_when_no_gates_evaluated() -> None:
+    ledger = pd.DataFrame({"trial_id": ["t1", "t2", "t3"], "note": ["a", "b", "c"]})
+    res = audit_trials(ledger)
+    assert res.status == "skipped"
+    assert res.findings[0].code == "no_evaluatable_gates"
+    assert res.metadata["evaluated_gates"] == []

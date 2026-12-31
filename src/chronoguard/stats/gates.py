@@ -61,6 +61,7 @@ def audit_trials(
         else int(df[trial_id_col].nunique()) if trial_id_col in df.columns else len(df)
     )
     findings: list[Finding] = []
+    evaluated_gates: list[str] = []
     metadata: dict[str, Any] = {
         "n_rows": len(df),
         "n_trials": effective_trials,
@@ -70,6 +71,7 @@ def audit_trials(
 
     # 1. Cost-multiplier sensitivity gate (if gross return and cost columns exist).
     if gross_return_col in df.columns and cost_col in df.columns:
+        evaluated_gates.append("cost_sensitivity")
         gross = df[gross_return_col].to_numpy(dtype=np.float64)
         cost = df[cost_col].to_numpy(dtype=np.float64)
         cost_results: dict[str, float] = {}
@@ -92,6 +94,7 @@ def audit_trials(
 
     # 2. Deflated Sharpe Ratio gate.
     if selected_returns is not None:
+        evaluated_gates.append("dsr")
         dsr_res = deflated_sharpe_ratio(selected_returns, n_trials=effective_trials)
         metadata["dsr"] = dsr_res.to_dict()
         if dsr_res.dsr < min_dsr:
@@ -108,6 +111,7 @@ def audit_trials(
 
     # 3. Probability of Backtest Overfitting (CSCV) gate.
     if returns_matrix is not None:
+        evaluated_gates.append("pbo")
         pbo_res = probability_of_backtest_overfitting(
             returns_matrix, n_partitions=n_partitions
         )
@@ -123,6 +127,26 @@ def audit_trials(
                     details=pbo_res.to_dict(),
                 )
             )
+
+    metadata["evaluated_gates"] = evaluated_gates
+
+    if not evaluated_gates:
+        return AuditResult(
+            name=name,
+            status="skipped",
+            findings=(
+                Finding(
+                    code="no_evaluatable_gates",
+                    message=(
+                        f"No statistical gates were evaluated: ledger lacks "
+                        f"({gross_return_col!r}, {cost_col!r}) columns and neither "
+                        f"selected_returns nor returns_matrix was provided."
+                    ),
+                ),
+            ),
+            summary="Skipped: no statistical gates could be evaluated from the provided inputs.",
+            metadata=metadata,
+        )
 
     if findings:
         return AuditResult(

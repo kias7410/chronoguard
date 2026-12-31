@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from chronoguard import assert_causal, audit_causal
+from chronoguard import FINITE_PERTURBATIONS, assert_causal, audit_causal
 
 
 def test_assert_causal_passes_on_numpy_lag() -> None:
@@ -109,3 +109,26 @@ def test_audit_causal_tolerance_allows_tiny_numerical_noise() -> None:
         rtol=0.0,
     )
     assert relaxed.status == "passed"
+
+
+def test_finite_only_transform_nan_hint_and_preset() -> None:
+    rng = np.random.default_rng(3)
+    x = rng.normal(size=(30, 2))
+
+    def finite_only_lag(arr: np.ndarray) -> np.ndarray:
+        if not np.all(np.isfinite(arr)):
+            raise ValueError("Input X contains NaN")
+        out = np.zeros_like(arr, dtype=np.float64)
+        out[1:] = arr[:-1]
+        return out
+
+    with pytest.raises(ValueError, match="FINITE_PERTURBATIONS"):
+        audit_causal(finite_only_lag, x, cutoffs=(15,))
+
+    res = assert_causal(
+        finite_only_lag,
+        x,
+        cutoffs=(15,),
+        perturbations=FINITE_PERTURBATIONS,
+    )
+    assert res.passed

@@ -24,6 +24,7 @@ PerturbationKind: TypeAlias = Literal["extreme", "noise", "sign_flip", "nan"]
 
 DEFAULT_MODES: tuple[CausalMode, ...] = ("perturbation", "truncation")
 DEFAULT_PERTURBATIONS: tuple[PerturbationKind, ...] = ("extreme", "noise", "sign_flip", "nan")
+FINITE_PERTURBATIONS: tuple[PerturbationKind, ...] = ("extreme", "noise", "sign_flip")
 
 
 def _n_rows(x: ArrayLike2D) -> int:
@@ -378,7 +379,17 @@ def audit_causal(
             for kind in perturbations:
                 rng = np.random.default_rng(seed)
                 perturbed_x = _perturb_future(X, t_cut, kind, rng)
-                cand_out = _to_2d_array(fn(perturbed_x))
+                try:
+                    cand_out = _to_2d_array(fn(perturbed_x))
+                except ValueError as exc:
+                    if kind == "nan":
+                        raise ValueError(
+                            f"Transform raised ValueError during 'nan' perturbation at "
+                            f"t_cut={t_cut}: {exc}. If your function requires strictly finite "
+                            f"inputs (e.g., sklearn/scipy), pass "
+                            f"perturbations=FINITE_PERTURBATIONS."
+                        ) from exc
+                    raise
                 violated, first_row, count, max_abs, err_msg = _diff_prefix(
                     baseline_out, cand_out, t_cut, atol=atol, rtol=rtol
                 )

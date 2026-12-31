@@ -39,6 +39,10 @@ def bad_feature(df: pd.DataFrame) -> pd.DataFrame:
 
 assert_causal(bad_feature, df)
 # Raises AssertionError with t_cut, culprit_columns=['a'], max_leak_lag=1
+
+# For transforms that strictly reject NaN inputs (e.g., sklearn PCA / scipy solvers):
+from chronoguard import FINITE_PERTURBATIONS
+assert_causal(finite_only_transform, df, perturbations=FINITE_PERTURBATIONS)
 ```
 
 ### 2. PIT & Revision Snapshot Verification (Pillar 2)
